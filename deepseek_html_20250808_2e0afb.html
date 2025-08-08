@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Download Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --primary-light: #e6e9ff;
+            --secondary-color: #3f37c9;
+            --accent-color: #4cc9f0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --gray-color: #6c757d;
+            --light-gray: #e9ecef;
+            --success-color: #4bb543;
+            --warning-color: #ffcc00;
+            --danger-color: #ff3333;
+            --border-radius: 12px;
+            --box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background-color: #f8fafc;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header Styles */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .logo i {
+            font-size: 2rem;
+        }
+        
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 12px 20px;
+            box-shadow: var(--box-shadow);
+            width: 400px;
+            transition: var(--transition);
+        }
+        
+        .search-bar:focus-within {
+            box-shadow: 0 8px 30px rgba(67, 97, 238, 0.2);
+        }
+        
+        .search-bar input {
+            border: none;
+            outline: none;
+            flex: 1;
+            padding: 5px 15px;
+            font-size: 1rem;
+            background: transparent;
+        }
+        
+        .search-bar i {
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+        
+        /* Stats Cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background-color: var(--primary-color);
+        }
+        
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: var(--gray-color);
+            font-size: 0.95rem;
+        }
+        
+        /* Gallery Section */
+        .gallery-section {
+            margin-top: 30px;
+        }
+        
+        .gallery-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .filter-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: none;
+            background-color: var(--light-gray);
+            color: var(--dark-color);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+        
+        .filter-btn.active, .filter-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        
+        .image-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .image-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+        
+        .image-preview {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+        
+        .image-card:hover .image-preview {
+            opacity: 0.9;
+        }
+        
+        .image-info {
+            padding: 18px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .image-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 1.1rem;
+        }
+        
+        .image-description {
+            color: var(--gray-color);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .image-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+        
+        .image-price {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .free-price {
+            color: var(--success-color);
+        }
+        
+        .premium-price {
+            color: var(--primary-color);
+        }
+        
+        .download-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 8px 16px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .download-btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        
+        .download-btn i {
+            font-size: 0.9rem;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            grid-column: 1/-1;
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray-color);
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            color: var(--light-gray);
+            margin-bottom: 20px;
+        }
+        
+        .empty-state h3 {
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: var(--dark-color);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .image-grid {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .search-bar {
+                width: 100%;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .gallery-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .filter-buttons {
+                width: 100%;
+                overflow-x: auto;
+                padding-bottom: 10px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .image-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+        }
+        
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .image-card {
+            animation: fadeIn 0.5s ease forwards;
+            opacity: 0;
+        }
+        
+        .image-card:nth-child(1) { animation-delay: 0.1s; }
+        .image-card:nth-child(2) { animation-delay: 0.2s; }
+        .image-card:nth-child(3) { animation-delay: 0.3s; }
+        .image-card:nth-child(4) { animation-delay: 0.4s; }
+        .image-card:nth-child(5) { animation-delay: 0.5s; }
+        .image-card:nth-child(6) { animation-delay: 0.6s; }
+        .image-card:nth-child(7) { animation-delay: 0.7s; }
+        .image-card:nth-child(8) { animation-delay: 0.8s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-camera-retro"></i>
+                <span>PixelVault</span>
+            </div>
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search images by title, description..." oninput="searchImages(this.value)">
+            </div>
+        </div>
+        
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-value" id="totalImages">0</div>
+                <div class="stat-label">Total Images</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="freeImages">0</div>
+                <div class="stat-label">Free Downloads</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="premiumImages">0</div>
+                <div class="stat-label">Premium Assets</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="categories">0</div>
+                <div class="stat-label">Categories</div>
+            </div>
+        </div>
+        
+        <div class="gallery-section">
+            <div class="gallery-header">
+                <h2 class="section-title">Discover Amazing Images</h2>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="filterImages('all')">All</button>
+                    <button class="filter-btn" onclick="filterImages('free')">Free</button>
+                    <button class="filter-btn" onclick="filterImages('premium')">Premium</button>
+                    <button class="filter-btn" onclick="filterImages('nature')">Nature</button>
+                    <button class="filter-btn" onclick="filterImages('people')">People</button>
+                    <button class="filter-btn" onclick="filterImages('technology')">Tech</button>
+                </div>
+            </div>
+            
+            <div class="image-grid" id="imageGrid">
+                <!-- Images will be loaded here dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyB2FkADKkxWO6zymuFkZMonhET3OamN2cE",
+            authDomain: "pictur-hub.firebaseapp.com",
+            projectId: "pictur-hub",
+            storageBucket: "pictur-hub.firebasestorage.app",
+            messagingSenderId: "739335603290",
+            appId: "1:739335603290:web:913b4175acf7ba73e48463",
+            measurementId: "G-2Y3MS4Z4YT"
+        };
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        const imagesRef = db.ref('images');
+        
+        let allImages = [];
+        let categories = new Set();
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load images from Firebase
+            imagesRef.on('value', (snapshot) => {
+                const imagesData = snapshot.val();
+                allImages = imagesData ? Object.values(imagesData) : [];
+                
+                // Extract categories
+                categories = new Set();
+                allImages.forEach(image => {
+                    if (image.category) {
+                        categories.add(image.category.toLowerCase());
+                    }
+                });
+                
+                loadImages(allImages);
+                updateCategoryButtons();
+            });
+        });
+        
+        function loadImages(imagesToDisplay) {
+            const imageGrid = document.getElementById('imageGrid');
+            imageGrid.innerHTML = '';
+            
+            // Update statistics
+            document.getElementById('totalImages').textContent = allImages.length;
+            document.getElementById('freeImages').textContent = allImages.filter(img => !img.price || img.price === '0').length;
+            document.getElementById('premiumImages').textContent = allImages.filter(img => img.price && img.price !== '0').length;
+            document.getElementById('categories').textContent = categories.size;
+            
+            if (imagesToDisplay.length === 0) {
+                imageGrid.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-image"></i>
+                        <h3>No images found</h3>
+                        <p>Try adjusting your search or filter criteria</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            imagesToDisplay.forEach((image, index) => {
+                const imageCard = document.createElement('div');
+                imageCard.className = 'image-card';
+                imageCard.style.animationDelay = `${index * 0.1}s`;
+                
+                const isFree = !image.price || image.price === '0';
+                const priceClass = isFree ? 'free-price' : 'premium-price';
+                const priceDisplay = isFree ? 'Free' : `$${image.price}`;
+                
+                imageCard.innerHTML = `
+                    <img src="${image.url}" alt="${image.title}" class="image-preview" onerror="this.src='https://source.unsplash.com/random/600x400/?${image.category || 'image'}'">
+                    <div class="image-info">
+                        <div class="image-title" title="${image.title}">${image.title}</div>
+                        ${image.description ? `<div class="image-description">${image.description}</div>` : ''}
+                        <div class="image-meta">
+                            <div class="image-price ${priceClass}">${priceDisplay}</div>
+                            <button class="download-btn" onclick="window.open('${image.downloadLink || image.url}', '_blank')">
+                                <i class="fas fa-download"></i> Download
+                            </button>
+                        </div>
+                    </div>
+                `;
+                imageGrid.appendChild(imageCard);
+            });
+        }
+        
+        function searchImages(term) {
+            term = term.toLowerCase().trim();
+            const filteredImages = allImages.filter(image => 
+                image.title.toLowerCase().includes(term) ||
+                (image.description && image.description.toLowerCase().includes(term)) ||
+                (image.category && image.category.toLowerCase().includes(term)) ||
+                (image.price && image.price.toString().includes(term)) ||
+                ('free'.includes(term) && (!image.price || image.price === '0'))
+            );
+            loadImages(filteredImages);
+        }
+        
+        function filterImages(filter) {
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.toLowerCase() === filter || 
+                    (filter === 'all' && btn.textContent === 'All')) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            let filteredImages = [];
+            
+            switch(filter) {
+                case 'all':
+                    filteredImages = allImages;
+                    break;
+                case 'free':
+                    filteredImages = allImages.filter(img => !img.price || img.price === '0');
+                    break;
+                case 'premium':
+                    filteredImages = allImages.filter(img => img.price && img.price !== '0');
+                    break;
+                default:
+                    // Filter by category
+                    filteredImages = allImages.filter(img => 
+                        img.category && img.category.toLowerCase() === filter
+                    );
+            }
+            
+            loadImages(filteredImages);
+        }
+        
+        function updateCategoryButtons() {
+            const filterContainer = document.querySelector('.filter-buttons');
+            const existingButtons = Array.from(document.querySelectorAll('.filter-btn'))
+                .filter(btn => ['All', 'Free', 'Premium'].includes(btn.textContent));
+            
+            filterContainer.innerHTML = '';
+            existingButtons.forEach(btn => filterContainer.appendChild(btn));
+            
+            // Add category buttons
+            categories.forEach(category => {
+                const formattedCategory = category.charAt(0).toUpperCase() + category.slice(1);
+                const btn = document.createElement('button');
+                btn.className = 'filter-btn';
+                btn.textContent = formattedCategory;
+                btn.onclick = () => filterImages(category);
+                filterContainer.appendChild(btn);
+            });
+        }
+
+        window.searchImages = searchImages;
+        window.filterImages = filterImages;
+    </script>
+</body>
+</html>

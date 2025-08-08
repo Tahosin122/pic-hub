@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Image Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-hover: #3a56d4;
+            --danger: #f44336;
+            --danger-hover: #d32f2f;
+            --success: #4CAF50;
+            --success-hover: #45a049;
+            --bg-color: #f8fafc;
+            --card-color: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #e2e8f0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1, h2, h3 {
+            color: var(--text-color);
+            font-weight: 600;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card {
+            background-color: var(--card-color);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: border 0.2s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.2);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: var(--danger-hover);
+        }
+
+        .image-list {
+            margin-top: 30px;
+        }
+
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .image-card {
+            background-color: var(--card-color);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+
+        .image-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .image-preview {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .image-content {
+            padding: 16px;
+        }
+
+        .image-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .image-price {
+            color: #10b981;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .image-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+
+        .download-link {
+            display: block;
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            word-break: break-all;
+        }
+
+        .download-link:hover {
+            text-decoration: underline;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #64748b;
+        }
+
+        .empty-state p {
+            margin-top: 10px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .btn-loading .loading {
+            display: inline-block;
+        }
+
+        .btn-loading span {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 10px;
+            }
+            
+            .image-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Image Gallery Manager</h1>
+        
+        <div class="card">
+            <h2>Add New Image</h2>
+            <div class="form-group">
+                <label for="imageTitle">Image Title</label>
+                <input type="text" id="imageTitle" placeholder="Enter image title" required>
+            </div>
+            <div class="form-group">
+                <label for="imageUrl">Preview Image URL</label>
+                <input type="url" id="imageUrl" placeholder="https://example.com/image.jpg" required>
+            </div>
+            <div class="form-group">
+                <label for="imagePrice">Price (optional)</label>
+                <input type="text" id="imagePrice" placeholder="Enter price (e.g., 9.99)">
+            </div>
+            <div class="form-group">
+                <label for="downloadLink">Download Link</label>
+                <input type="url" id="downloadLink" placeholder="https://example.com/download" required>
+            </div>
+            <button id="addImageBtn" class="btn btn-primary">
+                <span>Add Image</span>
+            </button>
+        </div>
+
+        <div class="card image-list">
+            <h2>Your Images</h2>
+            <div id="imageContainer">
+                <div class="empty-state">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <p>No images added yet. Upload your first image!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyB2FkADKkxWO6zymuFkZMonhET3OamN2cE",
+            authDomain: "pictur-hub.firebaseapp.com",
+            projectId: "pictur-hub",
+            storageBucket: "pictur-hub.appspot.com",
+            messagingSenderId: "739335603290",
+            appId: "1:739335603290:web:913b4175acf7ba73e48463",
+            measurementId: "G-2Y3MS4Z4YT"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        const imagesRef = db.ref('images');
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadImages();
+            document.getElementById('addImageBtn').addEventListener('click', addImage);
+        });
+
+        function addImage() {
+            const title = document.getElementById('imageTitle').value.trim();
+            const url = document.getElementById('imageUrl').value.trim();
+            const price = document.getElementById('imagePrice').value.trim();
+            const downloadLink = document.getElementById('downloadLink').value.trim();
+            
+            if (!title || !url || !downloadLink) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            const btn = document.getElementById('addImageBtn');
+            btn.classList.add('btn-loading');
+            btn.disabled = true;
+
+            const newImageRef = imagesRef.push();
+            newImageRef.set({
+                id: newImageRef.key,
+                title,
+                url,
+                price: price || 'Free',
+                downloadLink,
+                createdAt: firebase.database.ServerValue.TIMESTAMP
+            }).then(() => {
+                document.getElementById('imageTitle').value = '';
+                document.getElementById('imageUrl').value = '';
+                document.getElementById('imagePrice').value = '';
+                document.getElementById('downloadLink').value = '';
+                
+                btn.classList.remove('btn-loading');
+                btn.disabled = false;
+            }).catch(error => {
+                alert('Error adding image: ' + error.message);
+                btn.classList.remove('btn-loading');
+                btn.disabled = false;
+            });
+        }
+
+        function loadImages() {
+            const imageContainer = document.getElementById('imageContainer');
+            
+            imagesRef.orderByChild('createdAt').on('value', (snapshot) => {
+                imageContainer.innerHTML = '';
+                const images = snapshot.val();
+                
+                if (!images) {
+                    imageContainer.innerHTML = `
+                        <div class="empty-state">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                            <p>No images added yet. Upload your first image!</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                const imageGrid = document.createElement('div');
+                imageGrid.className = 'image-grid';
+                
+                Object.values(images).forEach(image => {
+                    const imageCard = document.createElement('div');
+                    imageCard.className = 'image-card';
+                    imageCard.innerHTML = `
+                        <img src="${image.url}" alt="${image.title}" class="image-preview" onerror="this.src='https://via.placeholder.com/300x180?text=Image+Not+Found'">
+                        <div class="image-content">
+                            <h3 class="image-title">${image.title}</h3>
+                            ${image.price && image.price !== 'Free' ? `<div class="image-price">$${image.price}</div>` : `<div class="image-price">Free</div>`}
+                            <a href="${image.downloadLink}" class="download-link" target="_blank">Download Link</a>
+                            <div class="image-actions">
+                                <button class="btn btn-danger" onclick="deleteImage('${image.id}')">Delete</button>
+                            </div>
+                        </div>
+                    `;
+                    imageGrid.appendChild(imageCard);
+                });
+                
+                imageContainer.appendChild(imageGrid);
+            });
+        }
+
+        function deleteImage(id) {
+            if (confirm('Are you sure you want to delete this image? This action cannot be undone.')) {
+                db.ref('images/' + id).remove()
+                    .then(() => {
+                        console.log('Image deleted successfully');
+                    })
+                    .catch(error => {
+                        alert('Error deleting image: ' + error.message);
+                    });
+            }
+        }
+        
+        window.deleteImage = deleteImage;
+    </script>
+</body>
+</html>
